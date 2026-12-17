@@ -58,26 +58,6 @@ namespace servoxxd {
  * - Template setters for unit-based values (position, speed, acceleration)
  * - ESPHome automation system integration
  *
- * TODO: Implementation required for all 18 actions
- * - [ ] SetTargetAction with Position support
- * - [ ] RunContinuousAction with Speed support
- * - [ ] StopAction
- * - [ ] EmergencyStopAction
- * - [ ] HomeAction
- * - [ ] ReportPositionAction with Position support
- * - [ ] SetZeroAction
- * - [ ] EnableAction
- * - [ ] DisableAction
- * - [ ] SetSpeedAction with Speed support
- * - [ ] SetAccelerationAction with Acceleration support
- * - [ ] SetWorkModeAction
- * - [ ] SetWorkingCurrentAction
- * - [ ] SetHoldingCurrentPercentAction
- * - [ ] SetMicrosteppingAction
- * - [ ] ReleaseProtectionAction
- * - [ ] RestartAction
- * - [ ] CalibrateAction
- *
  * @see ServoXxd for component API
  * @see README.md for user-facing documentation
  * @see 01-yaml-api.md for YAML configuration details
@@ -91,10 +71,6 @@ namespace servoxxd {
  * @brief Action: Move to absolute position (Position Mode only)
  *
  * YAML: `stepper.set_target`
- *
- * TODO: Implement play() method
- * - Call parent_->move_to(position_)
- * - Handle templatable position values
  */
 template<typename... Ts> class SetTargetAction : public Action<Ts...> {
  public:
@@ -123,8 +99,6 @@ template<typename... Ts> class SetTargetAction : public Action<Ts...> {
  * @brief Action: Run continuously at constant speed (Speed Mode only)
  *
  * YAML: `stepper.run_continuous`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class RunContinuousAction : public Action<Ts...> {
  public:
@@ -171,8 +145,6 @@ template<typename... Ts> class RunContinuousAction : public Action<Ts...> {
  * @brief Action: Stop motor with deceleration
  *
  * YAML: `stepper.stop`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class StopAction : public Action<Ts...> {
  public:
@@ -204,8 +176,6 @@ template<typename... Ts> class StopAction : public Action<Ts...> {
  * @brief Action: Emergency stop (immediate halt)
  *
  * YAML: `stepper.emergency_stop`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class EmergencyStopAction : public Action<Ts...> {
  public:
@@ -221,8 +191,6 @@ template<typename... Ts> class EmergencyStopAction : public Action<Ts...> {
  * @brief Action: Run homing sequence
  *
  * YAML: `stepper.home`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class HomeAction : public Action<Ts...> {
  public:
@@ -248,8 +216,6 @@ template<typename... Ts> class HomeAction : public Action<Ts...> {
  * @brief Action: Set current position offset
  *
  * YAML: `stepper.report_position`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class ReportPositionAction : public Action<Ts...> {
  public:
@@ -278,8 +244,6 @@ template<typename... Ts> class ReportPositionAction : public Action<Ts...> {
  * @brief Action: Store current position as zero for virtual homing
  *
  * YAML: `stepper.set_zero`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetZeroAction : public Action<Ts...> {
  public:
@@ -305,8 +269,6 @@ template<typename... Ts> class SetZeroAction : public Action<Ts...> {
  * @brief Action: Enable motor
  *
  * YAML: `stepper.enable`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class EnableAction : public Action<Ts...> {
  public:
@@ -322,8 +284,6 @@ template<typename... Ts> class EnableAction : public Action<Ts...> {
  * @brief Action: Disable motor
  *
  * YAML: `stepper.disable`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class DisableAction : public Action<Ts...> {
  public:
@@ -343,8 +303,6 @@ template<typename... Ts> class DisableAction : public Action<Ts...> {
  * @brief Action: Set speed for next movement
  *
  * YAML: `stepper.set_speed`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetSpeedAction : public Action<Ts...> {
  public:
@@ -369,8 +327,6 @@ template<typename... Ts> class SetSpeedAction : public Action<Ts...> {
  * @brief Action: Set acceleration/deceleration
  *
  * YAML: `stepper.set_acceleration`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetAccelerationAction : public Action<Ts...> {
  public:
@@ -419,8 +375,6 @@ template<typename... Ts> class SetControlModeAction : public Action<Ts...> {
  * @brief Action: Set working current (mA)
  *
  * YAML: `stepper.set_working_current`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetWorkingCurrentAction : public Action<Ts...> {
  public:
@@ -441,8 +395,6 @@ template<typename... Ts> class SetWorkingCurrentAction : public Action<Ts...> {
  * @brief Action: Set holding current percent (0-100%)
  *
  * YAML: `stepper.set_holding_current_percent`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetHoldingCurrentPercentAction : public Action<Ts...> {
  public:
@@ -465,8 +417,6 @@ template<typename... Ts> class SetHoldingCurrentPercentAction : public Action<Ts
  * @brief Action: Set microstepping
  *
  * YAML: `stepper.set_microstepping`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class SetMicrosteppingAction : public Action<Ts...> {
  public:
@@ -488,8 +438,6 @@ template<typename... Ts> class SetMicrosteppingAction : public Action<Ts...> {
  * @brief Action: Clear error/protection state
  *
  * YAML: `stepper.release_protection`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class ReleaseProtectionAction : public Action<Ts...> {
  public:
@@ -505,8 +453,6 @@ template<typename... Ts> class ReleaseProtectionAction : public Action<Ts...> {
  * @brief Action: Restart motor controller
  *
  * YAML: `stepper.restart`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class RestartAction : public Action<Ts...> {
  public:
@@ -522,8 +468,6 @@ template<typename... Ts> class RestartAction : public Action<Ts...> {
  * @brief Action: Run motor calibration
  *
  * YAML: `stepper.calibrate`
- *
- * TODO: Implement play() method
  */
 template<typename... Ts> class CalibrateAction : public Action<Ts...> {
  public:

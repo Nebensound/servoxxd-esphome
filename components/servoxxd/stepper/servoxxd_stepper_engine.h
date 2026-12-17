@@ -87,7 +87,7 @@ class StepperEngine {
    * Must be called after construction, before any movement commands.
    * Commands are executed asynchronously through CommandQueue.
    *
-   * TODO: Add initial motor state query
+   * TODO(#33): Add initial motor state query
    * - Query encoder position (0x36)
    * - Query motor status (0x3A)
    * - Query protection status (0x3E)
