@@ -17,21 +17,21 @@ pipeline = { check = ["cpp", "python"] }
 # Files of a kind no check of the pipeline covers.
 
 [[exclude]]
-path   = ".actrc"
+path = ".actrc"
 reason = "empty settings file of act, which runs the GitHub workflows locally; it holds nothing to check"
 
 [[exclude]]
-path   = "docs/servo_hardware_doc/AI/MKS_SERVO42D57D_RS485_User_Manual_V1.0.5.txt"
+path = "docs/servo_hardware_doc/AI/MKS_SERVO42D57D_RS485_User_Manual_V1.0.5.txt"
 reason = "plain-text extraction of the manufacturer's V1.0.5 manual, kept as extracted so that it matches the PDF"
 
 [[exclude]]
-path   = "docs/servo_hardware_doc/AI/MKS_SERVO42D57D_RS485_User_Manual_V1.0.6.txt"
+path = "docs/servo_hardware_doc/AI/MKS_SERVO42D57D_RS485_User_Manual_V1.0.6.txt"
 reason = "plain-text extraction of the manufacturer's V1.0.6 manual, kept as extracted so that it matches the PDF"
 
 [[exclude]]
-path   = "examples/secrets.yaml.template"
+path = "examples/secrets.yaml.template"
 reason = "placeholder secrets the README tells users to copy to secrets.yaml, and that the tests copy beside each example; no check reads the .template name"
 
 [[exclude]]
-path   = "tests/esphome/secrets.yaml.template"
+path = "tests/esphome/secrets.yaml.template"
 reason = "placeholder secrets that the tests copy to secrets.yaml beside each fixture; no check reads the .template name"
