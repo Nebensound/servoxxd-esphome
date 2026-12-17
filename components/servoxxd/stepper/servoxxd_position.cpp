@@ -32,11 +32,31 @@ static const char *unit_to_string(PositionUnit unit) {
   }
 }
 
+/**
+ * @brief Whether a value truncates to an integer that int64_t can represent
+ *
+ * False for NaN and the infinities, which fail both comparisons or the bound.
+ */
+static bool fits_int64(double value) {
+  // -2^63 and 2^63 are exact as doubles.
+  static constexpr double INT64_BOUND = 9223372036854775808.0;
+  return value >= -INT64_BOUND && value < INT64_BOUND;
+}
+
 // ============================================================================
 // Constructors
 // ============================================================================
 
 Position::Position(double value, PositionUnit unit, const ServoXxd *parent) : parent_(parent) {
+  const bool integer_unit = unit == PositionUnit::TICKS || unit == PositionUnit::STEPS ||
+                            unit == PositionUnit::ARCMINUTES || unit == PositionUnit::ARCSECONDS;
+  if (integer_unit && !fits_int64(value)) {
+    ESP_LOGE(TAG, "Invalid position: %g %s is not finite or exceeds the int64 range", value, unit_to_string(unit));
+    revs_ = 0;
+    angle_ticks_ = 0;
+    return;
+  }
+
   // Use factory methods for conversion
   Position temp;
 
@@ -128,8 +148,8 @@ Position Position::from_steps(int64_t steps, const ServoXxd *parent) {
   }
 
   float steps_per_revolution = parent->get_steps_per_revolution();
-  if (steps_per_revolution <= 0.0f) {
-    ESP_LOGE(TAG, "Invalid steps_per_revolution: %.1f (must be > 0)", steps_per_revolution);
+  if (!std::isfinite(steps_per_revolution) || steps_per_revolution <= 0.0f) {
+    ESP_LOGE(TAG, "Invalid steps_per_revolution: %.1f (must be finite and > 0)", steps_per_revolution);
     return Position();  // Return zero position
   }
 
@@ -139,6 +159,14 @@ Position Position::from_steps(int64_t steps, const ServoXxd *parent) {
 }
 
 Position Position::from_revolutions(double revolutions, const ServoXxd *parent) {
+  // The whole revolutions, rounded down, must fit in revs_. A NaN fails both comparisons.
+  static constexpr double MIN_REVOLUTIONS = static_cast<double>(INT32_MIN);
+  static constexpr double MAX_REVOLUTIONS_EXCLUSIVE = static_cast<double>(INT32_MAX) + 1.0;
+  if (!(revolutions >= MIN_REVOLUTIONS && revolutions < MAX_REVOLUTIONS_EXCLUSIVE)) {
+    ESP_LOGE(TAG, "Invalid revolutions: %g (must be finite and fit in int32)", revolutions);
+    return Position(parent);  // Return zero position
+  }
+
   Position pos;
   double revolutions_total = revolutions;
 

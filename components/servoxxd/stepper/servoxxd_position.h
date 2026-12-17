@@ -43,6 +43,8 @@ class Position {
 
  public:
   // Constructors
+  // For TICKS, STEPS, ARCMINUTES and ARCSECONDS, a value that is not finite or whose integer part
+  // lies outside the range of int64_t is rejected: an error is logged and the position is zero.
   Position(double value, PositionUnit unit, const ServoXxd *parent);
   Position(float value, PositionUnit unit, const ServoXxd *parent);
   Position(int64_t value, PositionUnit unit, const ServoXxd *parent);
@@ -57,7 +59,11 @@ class Position {
 
   // Factory methods - direct unit conversion
   static Position from_ticks(int64_t ticks, const ServoXxd *parent);
+  // Returns the zero position and logs an error when parent is null or its steps per revolution
+  // is not finite or not positive.
   static Position from_steps(int64_t steps, const ServoXxd *parent);
+  // Returns the zero position (with parent kept) and logs an error when revolutions is not finite
+  // or its whole revolutions, rounded down, lie outside the range of int32_t.
   static Position from_revolutions(double revolutions, const ServoXxd *parent);
   static Position from_degrees(double deg, const ServoXxd *parent);
   static Position from_radians(double rad, const ServoXxd *parent);

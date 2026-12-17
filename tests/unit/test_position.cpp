@@ -15,6 +15,8 @@
 #include "servoxxd.h"
 #include <cassert>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 #include <iostream>
 
 using namespace esphome::servoxxd;
@@ -803,26 +805,87 @@ void test_parent_handling_in_operators() {
   std::cout << "  ✓ Division by zero: returns zero position (ERROR expected)" << std::endl;
 }
 
+// A rejected value must leave the zero position: no revolutions, no angle ticks.
+static void assert_zero(const Position &pos) {
+  assert(pos.revolutions() == 0);
+  assert(pos.angle_ticks() == 0);
+}
+
 void test_nan_inf_steps_per_rev() {
   std::cout << "Testing NaN/Inf steps_per_rev handling..." << std::endl;
 
-  // Test: NaN steps_per_rev - actual behavior may vary
-  MockServoXxd mock_nan(std::nan(""));
-  Position pos_nan(3200, PositionUnit::STEPS, &mock_nan);
-  std::cout << "  ✓ STEPS with NaN steps_per_rev → " << pos_nan.revolutions() << " rev + " << pos_nan.angle_ticks()
-            << " ticks (implementation-defined)" << std::endl;
+  // A non-finite steps_per_rev is rejected like a non-positive one: zero position.
+  MockServoXxd mock_nan(std::numeric_limits<float>::quiet_NaN());
+  assert_zero(Position(3200, PositionUnit::STEPS, &mock_nan));
+  assert_zero(Position::from_steps(3200, &mock_nan));
+  std::cout << "  ✓ STEPS with NaN steps_per_rev → 0 position (ERROR expected)" << std::endl;
 
-  // Test: Inf steps_per_rev
   MockServoXxd mock_inf(std::numeric_limits<float>::infinity());
-  Position pos_inf(3200, PositionUnit::STEPS, &mock_inf);
-  std::cout << "  ✓ STEPS with Inf steps_per_rev → " << pos_inf.revolutions() << " rev + " << pos_inf.angle_ticks()
-            << " ticks (implementation-defined)" << std::endl;
+  assert_zero(Position(3200, PositionUnit::STEPS, &mock_inf));
+  assert_zero(Position::from_steps(3200, &mock_inf));
+  std::cout << "  ✓ STEPS with Inf steps_per_rev → 0 position (ERROR expected)" << std::endl;
 
-  // Test: -Inf steps_per_rev
   MockServoXxd mock_neg_inf(-std::numeric_limits<float>::infinity());
-  Position pos_neg_inf(3200, PositionUnit::STEPS, &mock_neg_inf);
-  std::cout << "  ✓ STEPS with -Inf steps_per_rev → " << pos_neg_inf.revolutions() << " rev + "
-            << pos_neg_inf.angle_ticks() << " ticks (implementation-defined)" << std::endl;
+  assert_zero(Position(3200, PositionUnit::STEPS, &mock_neg_inf));
+  assert_zero(Position::from_steps(3200, &mock_neg_inf));
+  std::cout << "  ✓ STEPS with -Inf steps_per_rev → 0 position (ERROR expected)" << std::endl;
+}
+
+void test_unrepresentable_revolutions() {
+  std::cout << "Testing revolution counts int32_t cannot hold..." << std::endl;
+
+  MockServoXxd mock(3200.0f);
+  constexpr double nan = std::numeric_limits<double>::quiet_NaN();
+  constexpr double inf = std::numeric_limits<double>::infinity();
+  constexpr double int32_max = static_cast<double>(INT32_MAX);
+  constexpr double int32_min = static_cast<double>(INT32_MIN);
+
+  // Non-finite counts are rejected, through every unit that converts to revolutions.
+  for (double value : {nan, inf, -inf}) {
+    Position from_revs = Position::from_revolutions(value, &mock);
+    assert_zero(from_revs);
+    // The parent is kept, so a later sum still converts to steps.
+    assert((from_revs + Position::from_revolutions(1.0, nullptr)).get_steps() == 3200);
+    assert_zero(Position(value, PositionUnit::REVOLUTIONS, &mock));
+    assert_zero(Position(value, PositionUnit::DEGREES, &mock));
+    assert_zero(Position(value, PositionUnit::RADIANS, &mock));
+  }
+  std::cout << "  ✓ NaN, Inf and -Inf revolutions → 0 position (ERROR expected)" << std::endl;
+
+  // Counts whose whole revolutions, rounded down, lie outside int32_t are rejected.
+  assert_zero(Position::from_revolutions(int32_max + 1.0, &mock));
+  assert_zero(Position::from_revolutions(int32_min - 0.5, &mock));
+  assert_zero(Position::from_revolutions(int32_min - 1.0, &mock));
+  assert_zero(Position::from_revolutions(1e300, &mock));
+  assert_zero(Position::from_revolutions(-1e300, &mock));
+  assert_zero(Position(360.0 * (int32_max + 1.0), PositionUnit::DEGREES, &mock));
+  std::cout << "  ✓ Revolutions outside int32_t → 0 position (ERROR expected)" << std::endl;
+
+  // The edges that still fit are converted.
+  Position lowest = Position::from_revolutions(int32_min, &mock);
+  assert(lowest.revolutions() == INT32_MIN);
+  assert(lowest.angle_ticks() == 0);
+  Position highest = Position::from_revolutions(int32_max + 0.5, &mock);
+  assert(highest.revolutions() == INT32_MAX);
+  assert(highest.angle_ticks() == 8192);
+  std::cout << "  ✓ INT32_MIN and INT32_MAX + 0.5 revolutions still convert" << std::endl;
+
+  // Steps that divide to a count outside int32_t are rejected as well.
+  MockServoXxd mock_one(1.0f);
+  assert_zero(Position::from_steps(static_cast<int64_t>(INT32_MAX) + 1, &mock_one));
+  assert_zero(Position::from_steps(INT64_MIN, &mock_one));
+  std::cout << "  ✓ Steps beyond int32_t revolutions → 0 position (ERROR expected)" << std::endl;
+
+  // A value for an integer unit that int64_t cannot hold is rejected before it is truncated.
+  for (PositionUnit unit :
+       {PositionUnit::TICKS, PositionUnit::STEPS, PositionUnit::ARCMINUTES, PositionUnit::ARCSECONDS}) {
+    for (double value : {nan, inf, -inf, 9223372036854775808.0, -9223372036854777856.0}) {
+      assert_zero(Position(value, unit, &mock));
+    }
+  }
+  // INT64_MAX rounds up to 2^63 as a double, which int64_t cannot hold.
+  assert_zero(Position(static_cast<int64_t>(INT64_MAX), PositionUnit::TICKS, &mock));
+  std::cout << "  ✓ Integer units outside int64_t → 0 position (ERROR expected)" << std::endl;
 }
 
 void test_operator_edge_cases() {
@@ -981,6 +1044,7 @@ int main() {
   test_parent_handling_in_operators();
   test_operator_edge_cases();
   test_nan_inf_steps_per_rev();
+  test_unrepresentable_revolutions();
   test_arcminute_arcsecond_precision();
 
   std::cout << "\n========================================" << std::endl;
