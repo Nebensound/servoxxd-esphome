@@ -17,40 +17,43 @@ test_command_codec    ✅ PASSING (81 assertions)
 
 ## Requirements
 
-- C++17 compiler (g++ or clang++)
-- Make
+- A C++20 compiler (g++ or clang++)
+- CMake 3.20 or newer
 
 ## Running Tests
 
+The CMake project lies at the root of the repository (`CMakeLists.txt`). It
+builds the component's sources against the mock ESPHome headers in
+`tests/unit/esphome/` and registers every test program with CTest. Run these
+commands from the root of the repository; the build stays in `build/`.
+
 ### Build and run all tests:
 ```bash
-make test
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
 ```
+
+Configuring also checks that no log level accepts a `printf` argument that does
+not match its format; a level that does stops the configuration with an error.
 
 ### Run individual tests:
 ```bash
-make test_speed
-./test_speed
+ctest --test-dir build --output-on-failure -R test_position
+./build/test_position
+```
 
-make test_acceleration
-./test_acceleration
-
-make test_position
-./test_position
-
-make test_command_queue
-./test_command_queue
-
-make test_stepper_engine
-./test_stepper_engine
-
-make test_command_codec
-./test_command_codec
+### Run the tests under AddressSanitizer and UndefinedBehaviorSanitizer:
+```bash
+cmake -S . -B build-sanitize -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+cmake --build build-sanitize
+ctest --test-dir build-sanitize --output-on-failure
 ```
 
 ### Clean build artifacts:
 ```bash
-make clean
+rm -rf build build-sanitize
 ```
 
 ## Test Coverage
@@ -130,7 +133,6 @@ Tests the StepperEngine core state machine with realistic mock transport.
 ```
 tests/unit/
 ├── README.md                    # This file
-├── Makefile                     # Build configuration (C++17)
 ├── test_speed.cpp              # Speed class tests
 ├── test_acceleration.cpp       # Acceleration class tests
 ├── test_position.cpp           # Position class tests
@@ -152,7 +154,7 @@ tests/unit/
 
 ## Notes
 
-- Uses C++17 features (required: `-std=c++17`)
+- Uses C++20 features (the CMake project sets the standard)
 - Float comparisons use EPSILON tolerance for accuracy
 - Mock transport provides realistic async response simulation
 - All tests include verbose output with ✓/✗ indicators

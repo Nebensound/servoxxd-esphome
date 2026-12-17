@@ -32,8 +32,8 @@ jobs:
 
       - name: Format C++ Code
         run: |
-          cd tests/unit
-          make format
+          find components/servoxxd/stepper -name "*.cpp" -o -name "*.h" | xargs clang-format -i
+          find tests/unit -maxdepth 1 -name "test_*.cpp" | xargs clang-format -i
 
       - name: Format Python Code
         run: |

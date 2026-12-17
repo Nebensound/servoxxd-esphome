@@ -20,7 +20,7 @@ User identifies need → Discussion with user → User approves spec change → 
 ### 3. Test Maintenance
 - **Every code change MUST include corresponding test updates**
 - Tests validate that implementation matches specification
-- Run tests before committing changes: `cd tests/unit && make test`
+- Run tests before committing changes: `cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure`
 - If tests fail after your changes: Fix your implementation, not the tests (unless tests are wrong)
 - New features require new tests
 
@@ -68,8 +68,9 @@ All specifications for YAML configuration are detailed in the [ESPHome Component
 
 **Unit tests** (preferred):
 ```bash
-cd tests/unit && make test              # Run all tests
-cd tests/unit && make test_speed        # Run specific test
+cmake -S . -B build && cmake --build build                  # Build all tests
+ctest --test-dir build --output-on-failure                  # Run all tests
+ctest --test-dir build --output-on-failure -R test_speed    # Run specific test
 ```
 
 **ESPHome compilation:**

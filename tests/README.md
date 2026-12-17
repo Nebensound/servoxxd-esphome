@@ -3,9 +3,12 @@
 ## C++ unit tests
 
 ```bash
-cd tests/unit
-make test
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
 ```
+
+Run these from the root of the repository, where `CMakeLists.txt` lies.
 
 These cover physical-unit conversions, commands, transport encoding/decoding,
 command queues, the stepper engine, and the public-header boundary.

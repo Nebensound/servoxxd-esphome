@@ -36,14 +36,11 @@ jobs:
 
       - name: Build unit tests
         run: |
-          cd tests/unit
-          make clean
-          make all
+          cmake -S . -B build
+          cmake --build build --parallel
 
       - name: Run unit tests
-        run: |
-          cd tests/unit
-          make test
+        run: ctest --test-dir build --output-on-failure
 
   esphome-compile:
     name: ESPHome Compile Tests
