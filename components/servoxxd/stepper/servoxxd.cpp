@@ -134,8 +134,8 @@ void ServoXxd::set_zero() {
 }
 
 void ServoXxd::report_position(const Position &pos) {
-  // TODO: Offset-Feature wird später implementiert
-  // Für jetzt: Setze einfach die aktuelle Position direkt
+  // TODO(#38): apply the reported position as an offset
+  // For now, set the current position directly
   set_current_pos(pos);
   ESP_LOGW(TAG, "report_position: Feature not yet implemented - just setting current_position to %" PRId64 " steps",
            pos.get_steps());

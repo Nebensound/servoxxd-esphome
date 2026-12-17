@@ -314,7 +314,7 @@ void test_03_move_to_with_params(TestStats &stats) {
   Position target2(3000.0f, PositionUnit::STEPS, &parent);
   Speed speed2(100.0f, SpeedUnit::RPM, &parent);
 
-  // TODO: Fix Stopping→Idle transition in mock/implementation
+  // TODO(#26): Fix Stopping→Idle transition in mock/implementation
   // Currently the motor stays in Stopping state and doesn't transition to Idle
   // Skipping second move_to test for now
 
@@ -663,7 +663,7 @@ void test_11_stopping_state_transitions(TestStats &stats) {
   test_millis_value += 15;
   process_updates(transport, engine);
 
-  // TODO: Fix Stopping→Idle transition - polling logic needs investigation
+  // TODO(#26): Fix Stopping→Idle transition - polling logic needs investigation
   // stats.check(engine.get_state() == State::Idle, "Stopping → Idle when speed reaches 0");
 
   // Test 8: Stopping → Idle when hardware status confirms STOP
@@ -681,7 +681,7 @@ void test_11_stopping_state_transitions(TestStats &stats) {
   test_millis_value += 15;
   process_updates(transport, engine);
 
-  // TODO: Fix Stopping→Idle transition - polling logic needs investigation
+  // TODO(#26): Fix Stopping→Idle transition - polling logic needs investigation
   // stats.check(engine.get_state() == State::Idle, "Stopping → Idle when hardware confirms STOP");
 }
 

@@ -305,7 +305,7 @@ class ServoXxd;
 struct ConfigData {
   ServoXxd *parent;  ///< Parent pointer for Speed/Position object construction (REQUIRED - no default)
 
-  // TODO: Consider whether these fields should have defaults or be required constructor parameters:
+  // TODO(#33): Consider whether these fields should have defaults or be required constructor parameters:
   // - working_current_ma: Motor-specific, varies by model (28D/35D/42D/57D)
   // - subdivision: Application-specific, depends on required resolution
   // - homing_trigger: Hardware-specific, depends on endstop wiring

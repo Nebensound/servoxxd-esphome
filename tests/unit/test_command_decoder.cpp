@@ -333,7 +333,7 @@ void test_read_detailed_motor_status() {
  * Hardware Doc: Section 8.2.10 - Read all configuration parameters
  * Register: 0x1147, Function: 0x04, Response: 38 bytes (19 registers)
  *
- * TODO: Tests need to be updated - many assertions use old field names that no longer exist
+ * TODO(#33): Tests need to be updated - many assertions use old field names that no longer exist
  *       after ConfigData refactoring (e.g., shaft_reversed, auto_screen_off, etc.)
  */
 void test_read_all_config() {
@@ -389,7 +389,7 @@ void test_read_all_config() {
 
   auto config1 = CommandDecoder::read_all_config(cmd1, mock_parent);
   ASSERT_EQUAL(static_cast<uint8_t>(config1.mode), 0x03, "Decode control mode (SR_OPEN)");
-  // TODO: Update remaining assertions - many fields renamed/removed during ConfigData refactoring
+  // TODO(#33): Update remaining assertions - many fields renamed/removed during ConfigData refactoring
   // Old: holding_current_percent → HoldingCurrentPercent enum
   // Old: shaft_reversed, auto_screen_off → direction, screen_mode enums
   // Old: protect_enable → protection enum

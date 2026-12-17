@@ -467,7 +467,7 @@ void StepperEngine::setup_motor() {
 
               case Commandtype::SET_LIMIT_PORT_REMAP:
               case Commandtype::SET_ZERO_MODE:
-                // TODO: Implement handlers for these command types
+                // TODO(#33): Implement handlers for these command types
                 ESP_LOGW(TAG_ENGINE, "  Command type 0x%04X not yet implemented", static_cast<uint16_t>(cmd_type));
                 break;
 
@@ -570,7 +570,7 @@ void StepperEngine::poll_hardware() {
     poll_encoder_position();
     poll_motor_speed();
     poll_motor_status();
-    // TODO: Register 0x3E might not exist in hardware - investigate
+    // TODO(#33): Register 0x3E might not exist in hardware - investigate
     // poll_protection_status();
   }
 }
@@ -665,7 +665,7 @@ void StepperEngine::home() {
 
   switch (homing.mode) {
     case HomingMode::VIRTUAL: {
-      // TODO: Implement VIRTUAL homing - Move to position 0 using move_to()
+      // TODO(#37): Implement VIRTUAL homing - Move to position 0 using move_to()
       ESP_LOGW(TAG_ENGINE, "VIRTUAL homing not yet implemented");
       /*
       // Virtual homing: Move to position 0 using normal positioning
@@ -768,7 +768,7 @@ void StepperEngine::home() {
     }
 
     case HomingMode::SENSORLESS: {
-      // TODO: Implement SENSORLESS homing - Use stall detection with no-limit parameters
+      // TODO(#37): Implement SENSORLESS homing - Use stall detection with no-limit parameters
       ESP_LOGW(TAG_ENGINE, "SENSORLESS homing not yet implemented");
       /*
       // SENSORLESS homing: Start movement (stall detection parameters already set)
