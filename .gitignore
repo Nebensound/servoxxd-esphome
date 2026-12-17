@@ -45,7 +45,6 @@ platformio.ini
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
-# Note: tests/unit/Makefile is tracked (unit test build file)
 *.cmake
 
 # IDE and editor files
